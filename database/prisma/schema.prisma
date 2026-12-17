@@ -1,0 +1,495 @@
+// =============================================================================
+// WIRD | وِرد — PostgreSQL Relational Schema (Prisma 6)
+// Follows WIRD Master Project Specification (Parts 07, 08, 13, 14)
+// and PostgreSQL best practices (indexed FKs, timestamptz, bigint PKs).
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================================
+// Enums
+// =============================================================================
+
+enum RevelationType {
+  MECCAN
+  MEDINAN
+}
+
+enum ContentReviewStatus {
+  DRAFT
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum AdminRole {
+  USER
+  CONTENT_EDITOR
+  RELIGIOUS_CONTENT_REVIEWER
+  SUPER_ADMIN
+}
+
+enum KhatmahStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+// =============================================================================
+// Content Governance & Audit (Part 07 & Part 13)
+// =============================================================================
+
+model ContentRegistry {
+  id                   BigInt              @id @default(autoincrement())
+  externalKey          String              @unique @map("external_key")
+  contentType          String              @map("content_type")
+  originalSource       String              @map("original_source")
+  sourceUrl            String              @map("source_url")
+  attribution          String
+  licenseInformation   String              @map("license_information")
+  version              String
+  lastVerificationDate DateTime?           @map("last_verification_date") @db.Timestamptz(6)
+  reviewStatus         ContentReviewStatus @default(DRAFT) @map("review_status")
+  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([contentType, reviewStatus])
+  @@map("content_registry")
+}
+
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  actorId    BigInt?  @map("actor_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// =============================================================================
+// Quran Domain (Stable Canonical Identifiers)
+// =============================================================================
+
+model Surah {
+  id                Int            @id // Canonical 1..114
+  nameAr            String         @map("name_ar")
+  nameEn            String         @map("name_en")
+  nameEnTranslation String?        @map("name_en_translation")
+  transliteration   String
+  revelationType    RevelationType @map("revelation_type")
+  revelationOrder   Int?           @map("revelation_order")
+  ayahCount         Int            @map("ayah_count")
+  pageStart         Int?           @map("page_start")
+  pageEnd           Int?           @map("page_end")
+  bismillahPre      Boolean        @default(true) @map("bismillah_pre")
+  sortOrder         Int            @unique @map("sort_order")
+
+  ayahs      Ayah[]
+  audioFiles AudioFile[]
+  bookmarks  Bookmark[]
+
+  @@map("surahs")
+}
+
+model Ayah {
+  id               Int     @id // Canonical global 1..6236
+  verseKey         String? @unique @map("verse_key")
+  surahId          Int     @map("surah_id")
+  ayahNumber       Int     @map("ayah_number")
+  textUthmani      String  @map("text_uthmani")
+  hizbNumber       Int?    @map("hizb_number")
+  rubElHizbNumber  Int?    @map("rub_el_hizb_number")
+  datasetReference String  @map("dataset_reference")
+
+  surah        Surah             @relation(fields: [surahId], references: [id], onDelete: Restrict)
+  pages        AyahPage[]
+  juzEntries   AyahJuz[]
+  translations AyahTranslation[]
+  tafsirs      AyahTafsir[]
+  bookmarks    Bookmark[]
+
+  @@unique([surahId, ayahNumber])
+  @@index([surahId])
+  @@map("ayahs")
+}
+
+model QuranPage {
+  id         Int @id
+  pageNumber Int @unique @map("page_number")
+
+  ayahPages AyahPage[]
+
+  @@map("quran_pages")
+}
+
+model AyahPage {
+  ayahId     Int @map("ayah_id")
+  pageNumber Int @map("page_number")
+
+  ayah Ayah      @relation(fields: [ayahId], references: [id], onDelete: Cascade)
+  page QuranPage @relation(fields: [pageNumber], references: [pageNumber], onDelete: Cascade)
+
+  @@id([ayahId, pageNumber])
+  @@index([pageNumber])
+  @@map("ayah_pages")
+}
+
+model Juz {
+  id        Int @id
+  juzNumber Int @unique @map("juz_number")
+
+  ayahJuzEntries AyahJuz[]
+
+  @@map("juz")
+}
+
+model AyahJuz {
+  ayahId    Int @map("ayah_id")
+  juzNumber Int @map("juz_number")
+
+  ayah Ayah @relation(fields: [ayahId], references: [id], onDelete: Cascade)
+  juz  Juz  @relation(fields: [juzNumber], references: [juzNumber], onDelete: Cascade)
+
+  @@id([ayahId, juzNumber])
+  @@index([juzNumber])
+  @@map("ayah_juz")
+}
+
+model Translation {
+  id           BigInt              @id @default(autoincrement())
+  languageCode String              @map("language_code")
+  translator   String
+  source       String
+  license      String
+  reviewStatus ContentReviewStatus @default(DRAFT) @map("review_status")
+
+  ayahTranslations AyahTranslation[]
+
+  @@unique([languageCode, translator, source])
+  @@index([languageCode, reviewStatus])
+  @@map("translations")
+}
+
+model AyahTranslation {
+  ayahId         Int    @map("ayah_id")
+  translationId  BigInt @map("translation_id")
+  translatedText String @map("translated_text")
+
+  ayah        Ayah        @relation(fields: [ayahId], references: [id], onDelete: Cascade)
+  translation Translation @relation(fields: [translationId], references: [id], onDelete: Cascade)
+
+  @@id([ayahId, translationId])
+  @@index([translationId])
+  @@map("ayah_translations")
+}
+
+model Tafsir {
+  id           BigInt              @id @default(autoincrement())
+  title        String
+  author       String
+  source       String
+  edition      String
+  license      String
+  reviewStatus ContentReviewStatus @default(DRAFT) @map("review_status")
+
+  ayahTafsirs AyahTafsir[]
+
+  @@unique([title, author, edition])
+  @@index([reviewStatus])
+  @@map("tafsirs")
+}
+
+model AyahTafsir {
+  ayahId     Int    @map("ayah_id")
+  tafsirId   BigInt @map("tafsir_id")
+  tafsirText String @map("tafsir_text")
+
+  ayah   Ayah   @relation(fields: [ayahId], references: [id], onDelete: Cascade)
+  tafsir Tafsir @relation(fields: [tafsirId], references: [id], onDelete: Cascade)
+
+  @@id([ayahId, tafsirId])
+  @@index([tafsirId])
+  @@map("ayah_tafsirs")
+}
+
+// =============================================================================
+// Audio Domain
+// =============================================================================
+
+model Reciter {
+  id        BigInt  @id @default(autoincrement())
+  name      String
+  biography String?
+  source    String
+
+  recitations Recitation[]
+
+  @@unique([name, source])
+  @@map("reciters")
+}
+
+model Recitation {
+  id        BigInt  @id @default(autoincrement())
+  reciterId BigInt  @map("reciter_id")
+  style     String?
+  narration String?
+  source    String
+
+  reciter    Reciter     @relation(fields: [reciterId], references: [id], onDelete: Cascade)
+  audioFiles AudioFile[]
+
+  @@index([reciterId])
+  @@map("recitations")
+}
+
+model AudioFile {
+  id               BigInt @id @default(autoincrement())
+  recitationId     BigInt @map("recitation_id")
+  surahId          Int    @map("surah_id")
+  audioUrl         String @map("audio_url")
+  duration         Int?
+  licenseReference String @map("license_reference")
+
+  recitation Recitation @relation(fields: [recitationId], references: [id], onDelete: Cascade)
+  surah      Surah      @relation(fields: [surahId], references: [id], onDelete: Restrict)
+
+  @@unique([recitationId, surahId])
+  @@index([recitationId])
+  @@index([surahId])
+  @@map("audio_files")
+}
+
+// =============================================================================
+// Azkar Domain
+// =============================================================================
+
+model AzkarCategory {
+  id        BigInt @id @default(autoincrement())
+  slug      String @unique
+  titleAr   String @map("title_ar")
+  titleEn   String @map("title_en")
+  icon      String
+  sortOrder Int    @map("sort_order")
+
+  azkarItems Azkar[]
+
+  @@index([sortOrder])
+  @@map("azkar_categories")
+}
+
+model Azkar {
+  id           BigInt              @id @default(autoincrement())
+  categoryId   BigInt              @map("category_id")
+  textAr       String              @map("text_ar")
+  repetitions  Int                 @default(1)
+  reference    String
+  source       String
+  grading      String?
+  contentVer   String              @default("1.0.0") @map("content_version")
+  reviewStatus ContentReviewStatus @default(DRAFT) @map("review_status")
+  sortOrder    Int                 @default(0) @map("sort_order")
+
+  category     AzkarCategory      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  translations AzkarTranslation[]
+
+  @@index([categoryId, reviewStatus])
+  @@map("azkar")
+}
+
+model AzkarTranslation {
+  id             BigInt @id @default(autoincrement())
+  azkarId        BigInt @map("azkar_id")
+  languageCode   String @map("language_code")
+  translatedText String @map("translated_text")
+
+  azkar Azkar @relation(fields: [azkarId], references: [id], onDelete: Cascade)
+
+  @@unique([azkarId, languageCode])
+  @@index([azkarId])
+  @@map("azkar_translations")
+}
+
+// =============================================================================
+// Users, Auth & Worship Progress Domain
+// =============================================================================
+
+model User {
+  id           BigInt    @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         AdminRole @default(USER)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  settings             UserSettings?
+  prayerPreferences    PrayerPreferences?
+  refreshTokens        RefreshToken[]
+  bookmarks            Bookmark[]
+  readingSessions      ReadingSession[]
+  readingGoals         ReadingGoal[]
+  khatmahPlans         KhatmahPlan[]
+  tasbeehSessions      TasbeehSession[]
+  notificationSettings NotificationSetting[]
+  auditLogs            AuditLog[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id          BigInt    @id @default(autoincrement())
+  userId      BigInt    @map("user_id")
+  tokenHash   String    @unique @map("token_hash")
+  familyId    String    @map("family_id")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model UserSettings {
+  userId        BigInt   @id @map("user_id")
+  language      String   @default("ar")
+  theme         String   @default("dark")
+  fontSize      Int      @default(16) @map("font_size")
+  quranFontSize Int      @default(26) @map("quran_font_size")
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+model Bookmark {
+  id         BigInt   @id @default(autoincrement())
+  userId     BigInt   @map("user_id")
+  surahId    Int      @map("surah_id")
+  ayahId     Int      @map("ayah_id")
+  pageNumber Int      @map("page_number")
+  note       String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  surah Surah @relation(fields: [surahId], references: [id], onDelete: Restrict)
+  ayah  Ayah  @relation(fields: [ayahId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, surahId, ayahId])
+  @@index([userId])
+  @@index([surahId])
+  @@index([ayahId])
+  @@map("bookmarks")
+}
+
+model ReadingSession {
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  startAyah Int      @map("start_ayah")
+  endAyah   Int      @map("end_ayah")
+  duration  Int // seconds
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("reading_sessions")
+}
+
+model ReadingGoal {
+  id          BigInt   @id @default(autoincrement())
+  userId      BigInt   @map("user_id")
+  targetPages Int      @map("target_pages")
+  targetAyahs Int      @map("target_ayahs")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("reading_goals")
+}
+
+model KhatmahPlan {
+  id         BigInt        @id @default(autoincrement())
+  userId     BigInt        @map("user_id")
+  startDate  DateTime      @map("start_date") @db.Timestamptz(6)
+  targetDate DateTime      @map("target_date") @db.Timestamptz(6)
+  status     KhatmahStatus @default(ACTIVE)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  progress KhatmahProgress[]
+
+  @@index([userId, status])
+  @@map("khatmah_plans")
+}
+
+model KhatmahProgress {
+  id             BigInt   @id @default(autoincrement())
+  planId         BigInt   @map("plan_id")
+  completedPages Int      @map("completed_pages")
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  plan KhatmahPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId])
+  @@map("khatmah_progress")
+}
+
+model TasbeehSession {
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  dhikrId   String   @map("dhikr_id")
+  count     Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("tasbeeh_sessions")
+}
+
+model NotificationSetting {
+  id               BigInt  @id @default(autoincrement())
+  userId           BigInt  @map("user_id")
+  notificationType String  @map("notification_type")
+  enabled          Boolean @default(false)
+  scheduledTime    String? @map("scheduled_time") // HH:mm in user's local timezone
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, notificationType])
+  @@index([userId])
+  @@map("notification_settings")
+}
+
+model PrayerPreferences {
+  userId            BigInt   @id @map("user_id")
+  calculationMethod String   @default("MWL") @map("calculation_method")
+  madhab            String   @default("shafi")
+  manualAdjustments Json     @default("{}") @map("manual_adjustments")
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("prayer_preferences")
+}

@@ -1,0 +1,29 @@
+/**
+ * WIRD | وِرد — Spacing, Radii, and Touch Target Tokens
+ */
+export const spacing = {
+  xxs: 4,
+  xs: 8,
+  sm: 12,
+  md: 16,
+  lg: 20,
+  xl: 24,
+  xxl: 32,
+  xxxl: 40,
+} as const;
+
+export const radii = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  pill: 999,
+} as const;
+
+export const layout = {
+  minTouchTarget: 48,
+  screenHorizontalPadding: 20,
+  cardPadding: 16,
+  bottomTabHeight: 68,
+  maxContentWidth: 640,
+} as const;

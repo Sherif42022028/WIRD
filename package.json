@@ -1,0 +1,37 @@
+{
+  "name": "wird-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WIRD (وِرد) — Complete Islamic Mobile Application Monorepo",
+  "packageManager": "pnpm@10.11.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild"
+    ]
+  },
+  "scripts": {
+    "dev:mobile": "pnpm --filter @wird/mobile start",
+    "android": "pnpm --filter @wird/mobile android",
+    "dev:api": "pnpm --filter @wird/api dev",
+    "dev:admin": "pnpm --filter @wird/admin dev",
+    "export:android": "pnpm --filter @wird/mobile export:android",
+    "assets:brand": "node scripts/generate-brand-assets.mjs",
+    "build:apk:preview": "pnpm --filter @wird/mobile exec eas build --platform android --profile preview",
+    "build:aab:production": "pnpm --filter @wird/mobile exec eas build --platform android --profile production",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "db:validate": "pnpm --filter @wird/database validate",
+    "db:generate": "pnpm --filter @wird/database generate",
+    "db:migrate": "pnpm --filter @wird/database migrate:dev",
+    "db:migrate:deploy": "pnpm --filter @wird/database migrate:deploy",
+    "db:seed": "pnpm --filter @wird/database seed",
+    "verify:quran": "pnpm --filter @wird/api exec tsx ../../scripts/verify-quran-prelive.ts"
+  }
+}

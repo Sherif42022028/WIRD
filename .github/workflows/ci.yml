@@ -1,0 +1,41 @@
+name: WIRD CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate Prisma schema & generate client
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/wird?schema=public
+        run: |
+          pnpm db:validate
+          pnpm db:generate
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Typecheck workspace
+        run: pnpm typecheck
+
+      - name: Run automated tests
+        run: pnpm test
