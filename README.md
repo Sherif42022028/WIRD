@@ -1,113 +1,144 @@
-# WIRD | وِرد — Complete Islamic Mobile Application
+<div align="center">
 
-> **"اجعل للخير وِرداً كل يوم"** — *Your Daily Connection with the Quran*
+# وِرد | WIRD
 
-WIRD is a production-oriented, offline-first, Android-first Islamic daily companion built as a modular TypeScript monorepo.
+### **«اجعل للخير وِردًا كل يوم»**
+*Your Daily Connection with the Quran — Offline-First Islamic Companion*
 
-## Current Status
+![Version](https://img.shields.io/badge/version-1.0.3-153B30?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Android-Expo%20SDK%2053-C7A45B?style=for-the-badge)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-102A22?style=for-the-badge)
+![Architecture](https://img.shields.io/badge/Offline--First-SQLite-153B30?style=for-the-badge)
+[![CI](https://github.com/Sherif42022028/WIRD/actions/workflows/ci.yml/badge.svg)](https://github.com/Sherif42022028/WIRD/actions/workflows/ci.yml)
 
-- **Completed:**
-  - **Phase 01 — Foundation** (Monorepo, Expo Android shell, SQLite, Express API, PostgreSQL Prisma schema, OpenAPI docs).
-  - **Phase 02 — Design System & Home** (Reusable theme-aware/RTL component library, Cairo/Noto Naskh Arabic/Inter fonts, Animated Splash Screen, 5-step Onboarding, Arabic-first Home Dashboard, polished 5-tab Bottom Navigation, functional Settings & Prayer/Notification preferences persisted in SQLite).
-  - **Phase 03 — Quran Foundation & Reader** (Backend-only Quran Foundation OAuth2 client & REST API, SQLite v3 offline cache with content provenance, Quran Library, Reader, Ayah Actions, Translations, Tafsir, Search, Bookmarks & Reading Progress, Home Continue Reading integration).
-  - **Phase 04 — Azkar & Tasbeeh** (Verified Hisn al-Muslim offline dataset across 10 categories, `/api/v1/azkar/*` REST API, SQLite v4 persistence, interactive Azkar Reader & Favorites, persistent Digital Tasbeeh with haptics, targets, and daily statistics, Home Adhkar & Tasbeeh integration).
-- **Next Phase:** Phase 05 — Audio & Tafsir (not started; awaiting review).
+</div>
 
-## Monorepo Structure
+---
+
+## Overview
+
+**WIRD (وِرد)** is a complete, offline-first, Arabic-first (RTL + English LTR) Islamic lifestyle mobile application engineered as a modular TypeScript monorepo. Built around an Emerald & Gold brand identity (`#0B211B`, `#153B30`, `#C7A45B`, `#F5F0E5`), it combines authentic verbatim Quranic calligraphy, offline audio recitations & scholarly Tafsir, verified *Hisn al-Muslim* Adhkar, astronomical prayer calculations, 3D tilt-compensated Qibla guidance, Khatmah planning, optional cloud sync, and an RBAC Admin Dashboard.
+
+> **Religious Content Integrity Policy:** Zero AI-generated or synthetic Quranic verses, Hadith, Adhkar, or Tafsir exist anywhere in this codebase. Every text and audio source is strictly verified, versioned, and attributed.
+
+---
+
+## Key Features
+
+| Module | Highlights |
+| --- | --- |
+| **Authentic Madani Mushaf** | Verbatim **Tanzil Uthmani v1.1** (`CC BY 3.0`, SHA-256 verified: 114 Surahs, 6,236 Ayahs, 30 Juz, 604 pages) rendered with the official **KFGQPC Uthmanic Script HAFS v18** calligraphy font, full-bleed book pages with spine shadows, `۝` Ayah rosettes, `۞` Hizb markers, Verse-by-Verse toggle, Bookmarks, and instant offline Arabic search. |
+| **Offline Audio & Tafsir Center** | 8 verified Murattal reciters (`QuranicAudio.com` & `EveryAyah.com`), background `expo-audio` player with floating Mini Bar, managed concurrency download queue (`2` concurrent), atomic `.part` writes with retries & cancel, 1-tap **Full Quran (114)** or **Juz Amma (37)** downloads, screen keep-awake protection, and 1-tap offline **Al-Tafsir Al-Muyassar** (`6,236` Ayahs in SQLite). |
+| **Adhkar & Digital Tasbeeh** | Verified *Hisn al-Muslim* offline collection (10 categories + 8 Tasbeeh presets), interactive counter with haptics, favorites, and daily statistics. |
+| **Prayer Times & 3D Qibla** | Offline astronomical engine (`adhan`, 9 methods, Shafi/Hanafi Asr, ±30 min adjustments, 24 cities + GPS, monthly timetable) and **3D tilt-compensated Qibla Compass** using OS True North sensor fusion (`Location.watchHeadingAsync`) + Android `SensorManager` rotation-matrix fallback. |
+| **Native Android Notifications** | `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, and `RECEIVE_BOOT_COMPLETED` support; rolling 7-day prayer alerts (up to 35 alarms), daily Adhkar/Quran/Khatmah reminders, foreground banner & sound handler, tap-to-screen routing, and built-in 3-second Test Notification. |
+| **Khatmah & Daily Worship** | Dynamic Khatmah planner (auto-calculated daily pages based on remaining days), worship streak tracking, and Home dashboard widgets. |
+| **Auth, Cloud Sync & Admin** | Optional account login/register (Guest Mode default) using RFC 9106 Argon2id + JWT + SHA-256 refresh token rotation, deterministic timestamp-based Cloud Sync, and standalone React + Vite + Tailwind RBAC Admin Dashboard (`apps/admin`). |
+
+---
+
+## Repository Structure
 
 ```text
 WIRD/
 ├── apps/
-│   ├── mobile/          # React Native + Expo + TypeScript (Android-first, Expo Router, SQLite)
+│   ├── mobile/          # React Native + Expo SDK 53 Android app (Expo Router, SQLite v6, Zustand)
 │   ├── api/             # Node.js + Express + TypeScript REST API (/api/v1 + /api/docs)
-│   └── admin/           # Admin Dashboard workspace (scheduled for Phase 07)
+│   └── admin/           # React + Vite + Tailwind CSS RBAC Admin Dashboard
 ├── packages/
-│   ├── design-tokens/   # Shared WIRD emerald/gold/ivory palette, typography & dark/light themes
-│   ├── shared-types/    # Shared TypeScript DTOs and domain enums
-│   ├── validation/      # Shared Zod validation schemas
-│   └── api-client/      # Typed HTTP client for mobile/admin consumers
+│   ├── design-tokens/   # Shared Emerald & Gold palette, KFGQPC/Cairo/Inter typography & themes
+│   ├── shared-types/    # Shared TypeScript DTOs, provenance models & domain enums
+│   ├── validation/      # Shared Zod schemas for API & mobile validation
+│   └── api-client/      # Typed HTTP client with automatic token refresh
 ├── database/
 │   ├── prisma/          # PostgreSQL Prisma schema
-│   ├── local-schema/    # Versioned SQLite DDL for mobile offline persistence
-│   ├── migrations/      # SQL migration artifacts
-│   ├── seeds/           # Database seed entrypoint (no synthetic religious content)
-│   └── sources/         # Verified content source staging
-├── docs/                # Project architecture, schema, API, security, offline & roadmap docs
-├── scripts/             # Automation & verification scripts
-├── .env.example         # Environment variable template (never commit .env)
-└── pnpm-workspace.yaml
+│   ├── local-schema/    # Versioned SQLite DDL reference migrations
+│   ├── seeds/           # Clean database seed entrypoint
+│   └── sources/         # Verified Tanzil Uthmani, Hisn al-Muslim & Reciters datasets
+├── docs/                # Architecture, API, Schema, Security, Store Listing & Master Project Plan
+├── scripts/             # Dataset builder, brand PNG asset generator & toolchain utilities
+├── .github/             # GitHub Actions CI workflow, Issue & Pull Request templates
+├── CHANGELOG.md         # Version history (v1.0.0 -> v1.0.3)
+├── CONTRIBUTING.md      # Contribution & religious content integrity guidelines
+└── pnpm-workspace.yaml  # pnpm monorepo configuration
 ```
 
-## Prerequisites
+---
 
-- **Node.js** `>= 20` (tested on `v24.14.1`)
-- **pnpm** `10.x` (managed via `packageManager` / Corepack)
-- **PostgreSQL** `15+` (required to apply Prisma migrations and connect the API database)
-- **Android Studio / Android SDK + Java** (for Android emulator or physical device builds)
+## Quick Start
 
-## Setup & Environment
+### Prerequisites
+- **Node.js** `>= 24.0.0` (uses native `node:sqlite` and `crypto.argon2`)
+- **pnpm** `10.x` (`corepack enable`)
+- **Android SDK / JDK** (for local Android APK builds or emulator)
 
-1. Copy `.env.example` to `.env` and fill in your local PostgreSQL `DATABASE_URL` and secrets:
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-2. Install dependencies across all workspace packages:
-   ```powershell
-   pnpm install
-   ```
-3. Generate the Prisma Client:
-   ```powershell
-   pnpm db:generate
-   ```
-4. Once PostgreSQL is running locally, apply database migrations:
-   ```powershell
-   pnpm db:migrate
-   ```
+### Install & Verify
+```bash
+# 1. Install all workspace dependencies
+pnpm install
 
-## Development Commands
+# 2. Copy environment template (never commit .env)
+cp .env.example .env
 
-```powershell
-# Build all workspace packages & backend
+# 3. Build shared packages, API & Admin Dashboard
 pnpm build
 
-# Typecheck all packages and apps
+# 4. Run full TypeScript check across all 8 workspaces
 pnpm typecheck
 
-# Run all automated tests (API + Mobile SQLite/Design Tokens)
+# 5. Run all automated tests (API + Mobile)
 pnpm test
-
-# Start the Express API in watch mode (http://localhost:4000/api/v1)
-pnpm dev:api
-
-# Start the Expo dev server for mobile
-pnpm dev:mobile
-
-# Launch on Android emulator / connected device (requires ANDROID_HOME & adb on PATH)
-pnpm android
-
-# Export Android JavaScript/Metro bundle to verify bundling
-pnpm --filter @wird/mobile export:android
 ```
 
-## Documented Package Versions (Phase 01)
+### Run Apps Locally
+```bash
+# Mobile app (Expo dev server)
+pnpm dev:mobile
 
-| Layer | Key Packages |
-| --- | --- |
-| Mobile (`@wird/mobile`) | `expo ^53.0.9`, `react-native 0.79.6`, `react 19.0.0`, `expo-router ~5.1.11`, `expo-sqlite ~15.2.14`, `zustand ^5.0.5`, `@tanstack/react-query ^5.76.1`, `zod ^3.24.4` |
-| Backend (`@wird/api`) | `express ^4.21.2`, `helmet ^8.1.0`, `cors ^2.8.5`, `express-rate-limit ^7.5.0`, `swagger-ui-express ^5.0.1`, `zod ^3.24.4` |
-| Database (`@wird/database`) | `prisma ^6.8.2`, `@prisma/client ^6.8.2` |
-| Tooling | `typescript ^5.8.3`, `vitest ^3.1.4`, `supertest ^7.1.1`, `tsx ^4.19.4` |
+# Backend REST API (http://localhost:4000/api/v1 & /api/docs)
+pnpm dev:api
+
+# Admin Dashboard (http://localhost:5173)
+pnpm dev:admin
+```
+
+### Build Android APK / AAB
+```bash
+# Verify Android JS/Hermes bundle export
+pnpm export:android
+
+# Build standalone preview APK via EAS
+pnpm build:apk:preview
+
+# Build Play Store production AAB via EAS
+pnpm build:aab:production
+```
+
+---
 
 ## Documentation Index
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Database Schema](docs/DATABASE_SCHEMA.md)
-- [API Documentation](docs/API_DOCUMENTATION.md)
-- [Content Sources](docs/CONTENT_SOURCES.md)
-- [Content Licenses](docs/CONTENT_LICENSES.md)
-- [Offline Strategy](docs/OFFLINE_STRATEGY.md)
-- [Security](docs/SECURITY.md)
-- [Testing](docs/TESTING.md)
-- [Deployment](docs/DEPLOYMENT.md)
-- [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md)
-- [Changelog](CHANGELOG.md)
+| Document | Description |
+| --- | --- |
+| [Docs Hub](docs/README.md) | Complete index of technical and operational docs |
+| [Master Project Plan (PDF)](docs/WIRD_Master_Project_Plan.pdf) | Full 8-phase WIRD product & engineering specification |
+| [Architecture](docs/ARCHITECTURE.md) | Monorepo layering, offline-first flow & module boundaries |
+| [Database Schema](docs/DATABASE_SCHEMA.md) | PostgreSQL Prisma & mobile SQLite v1–v6 schema reference |
+| [API Documentation](docs/API_DOCUMENTATION.md) | REST endpoints, Auth, Cloud Sync & Admin RBAC |
+| [Content Sources & Licenses](docs/CONTENT_SOURCES.md) | Authoritative Quran, Tafsir, Adhkar & Audio provenance |
+| [Offline Strategy](docs/OFFLINE_STRATEGY.md) | SQLite caching, atomic MP3 downloads & sync conflict rules |
+| [Security](docs/SECURITY.md) | Argon2id, token rotation, SecureStore & secret isolation |
+| [Testing & QA](docs/TESTING.md) | Automated unit/integration tests & release gate checks |
+| [Deployment](docs/DEPLOYMENT.md) | Android APK/AAB signing, backend hosting & CI/CD |
+| [Store Listing](docs/STORE_LISTING.md) | Arabic & English Google Play Store metadata |
+| [Changelog](CHANGELOG.md) | Detailed release notes (`v1.0.0` – `v1.0.3`) |
+
+---
+
+## Attribution & Licensing
+
+- **Quranic Text:** [Tanzil Project](https://tanzil.net/) — Uthmani Script v1.1 (`CC BY 3.0`), plus official [Quran Foundation Content APIs](https://quran.foundation/) backend integration.
+- **Quranic Calligraphy Font:** King Fahd Glorious Quran Printing Complex (**KFGQPC Uthmanic Script HAFS v18**).
+- **Audio Recitations:** [QuranicAudio.com](https://quranicaudio.com/) & [EveryAyah.com](https://everyayah.com/) (non-commercial personal & educational listening).
+- **Tafsir & Translations:** *Al-Tafsir Al-Muyassar* (King Fahd Complex), *Al-Jalalayn*, and *Saheeh International* via [AlQuran.cloud](https://alquran.cloud/).
+- **Adhkar:** Verified *Hisn al-Muslim* supplications with graded Hadith references.

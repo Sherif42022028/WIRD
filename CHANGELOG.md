@@ -1,5 +1,30 @@
 # Changelog — WIRD | وِرد
 
+## [1.0.3] — Native Android Notifications & 3D Qibla Compass (2026-12-17)
+
+### Notifications & Native Android Behavior
+- Added required Android 13–15 permissions in `AndroidManifest.xml` and `app.json`: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, and `VIBRATE`.
+- Registered global `Notifications.setNotificationHandler` and high-priority Android notification channels (`wird-prayers` MAX, `wird-reminders` HIGH) with sound, vibration, and lockscreen visibility.
+- Upgraded prayer scheduling to a rolling **7-day horizon** (up to 35 upcoming exact prayer alerts) that automatically refreshes on app startup and foreground resume (`AppState`).
+- Added native notification tap routing (foreground, background, and cold start) opening the exact relevant screen (Prayer Times, Morning/Evening Adhkar, Quran, Tasbeeh, or Khatmah).
+- Added a **3-second Test Notification** button, automatic permission prompting on toggle, and a direct device notification settings shortcut in `/settings/notifications`.
+
+### Qibla Compass Precision
+- Fixed mirrored East/West magnetometer heading formula (`90 - atan2(y, x)`) by introducing a unit-tested 3D tilt-compensated compass math engine (`apps/mobile/src/services/qiblaCompassMath.ts`) matching Android `SensorManager.getRotationMatrix` + `getOrientation`.
+- Added primary OS True North sensor fusion via `Location.watchHeadingAsync` with seamless 3D `Accelerometer` + `Magnetometer` fallback, wrap-safe circular smoothing, fixed 12-o'clock aim marker, Kaaba tip emblem, live phone heading readout, and tilt guidance.
+
+## [1.0.2] — Authentic KFGQPC Madani Mushaf Redesign (2026-12-17)
+
+- Bundled the official **KFGQPC Uthmanic Script HAFS v18** TrueType font (`apps/mobile/assets/fonts/KFGQPCUthmanicScriptHAFS.ttf`), verified for 100% glyph coverage across all 6,236 Tanzil Ayahs (62/62 code points, 0 missing).
+- Redesigned `MushafPageView` and `/quran/reader` to a full-bleed printed Madani Mushaf layout with alternating left/right emerald book spine shadows (`LinearGradient`), justified calligraphy text, native `۝` Ayah end rosettes, automatic `۞` Hizb boundary ornaments, and a sleek minimal top toolbar in both Light (warm parchment) and Dark (WIRD deep emerald) themes.
+
+## [1.0.1] — Offline Quran Performance & Audio Download Center (2026-12-17)
+
+- Eliminated 10-second `10.0.2.2` network stalls on standalone Android devices when opening the Quran Library, searching offline, or loading scholarly Tafsir/Translations.
+- Rebuilt `audioDownloadService.ts` with atomic `.part` → `.mp3` swaps, size validation, 3x retry with backoff, throttled MB progress updates, disk reconciliation on startup, Ayah MP3 caching, and true cancellation.
+- Upgraded `useAudioStore.ts` with a concurrency-limited download queue (`2` simultaneous), `expo-keep-awake` screen protection, 1-tap **Download Full Quran (114 Surahs)** and **Download Juz Amma (37 Surahs)** actions, and failed-download retry.
+- Added 1-tap **Full Offline Al-Tafsir Al-Muyassar** batch download (`6,236` Ayahs cached into SQLite) and automatic Surah-level Tafsir caching.
+
 ## [1.0.0] — Complete 8-Phase Release Candidate (2026-12-16)
 
 ### Phase 08 — Quality & Release
