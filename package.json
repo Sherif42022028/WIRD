@@ -20,6 +20,8 @@
     "android": "pnpm --filter @wird/mobile android",
     "dev:api": "pnpm --filter @wird/api dev",
     "dev:admin": "pnpm --filter @wird/admin dev",
+    "dev:web": "pnpm --filter @wird/web dev",
+    "build:web": "pnpm --filter @wird/web build",
     "export:android": "pnpm --filter @wird/mobile export:android",
     "assets:brand": "node scripts/generate-brand-assets.mjs",
     "build:apk:preview": "pnpm --filter @wird/mobile exec eas build --platform android --profile preview",

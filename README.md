@@ -43,6 +43,7 @@
 WIRD/
 ├── apps/
 │   ├── mobile/          # React Native + Expo SDK 53 Android app (Expo Router, SQLite v6, Zustand)
+│   ├── web/             # Official Islamic landing & APK distribution website (GitHub Pages ready)
 │   ├── api/             # Node.js + Express + TypeScript REST API (/api/v1 + /api/docs)
 │   └── admin/           # React + Vite + Tailwind CSS RBAC Admin Dashboard
 ├── packages/
