@@ -352,7 +352,7 @@ export function App(): React.JSX.Element {
                 {copy.release.whatsNewTitle}
               </h4>
               <div className="mt-4 grid gap-4 md:grid-cols-3">
-                {RELEASE_HISTORY.map((rel, idx) => (
+                {RELEASE_HISTORY.slice(0, 3).map((rel, idx) => (
                   <div
                     key={rel.version}
                     className={`rounded-2xl border p-4 ${

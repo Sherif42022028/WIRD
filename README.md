@@ -5,7 +5,7 @@
 ### **«اجعل للخير وِردًا كل يوم»**
 *Your Daily Connection with the Quran — Offline-First Islamic Companion*
 
-![Version](https://img.shields.io/badge/version-1.0.3-153B30?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.0.4-153B30?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Android-Expo%20SDK%2053-C7A45B?style=for-the-badge)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-102A22?style=for-the-badge)
 ![Architecture](https://img.shields.io/badge/Offline--First-SQLite-153B30?style=for-the-badge)
@@ -59,7 +59,7 @@ WIRD/
 ├── docs/                # Architecture, API, Schema, Security, Store Listing & Master Project Plan
 ├── scripts/             # Dataset builder, brand PNG asset generator & toolchain utilities
 ├── .github/             # GitHub Actions CI workflow, Issue & Pull Request templates
-├── CHANGELOG.md         # Version history (v1.0.0 -> v1.0.3)
+├── CHANGELOG.md         # Version history (v1.0.0 -> v1.0.4)
 ├── CONTRIBUTING.md      # Contribution & religious content integrity guidelines
 └── pnpm-workspace.yaml  # pnpm monorepo configuration
 ```
@@ -132,7 +132,7 @@ pnpm build:aab:production
 | [Testing & QA](docs/TESTING.md) | Automated unit/integration tests & release gate checks |
 | [Deployment](docs/DEPLOYMENT.md) | Android APK/AAB signing, backend hosting & CI/CD |
 | [Store Listing](docs/STORE_LISTING.md) | Arabic & English Google Play Store metadata |
-| [Changelog](CHANGELOG.md) | Detailed release notes (`v1.0.0` – `v1.0.3`) |
+| [Changelog](CHANGELOG.md) | Detailed release notes (`v1.0.0` – `v1.0.4`) |
 
 ---
 
