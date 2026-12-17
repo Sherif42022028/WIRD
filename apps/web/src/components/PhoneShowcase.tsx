@@ -170,15 +170,17 @@ export function PhoneShowcase({ lang }: PhoneShowcaseProps): React.JSX.Element {
                   <span className="font-display text-2xl font-bold text-wird-ivory">
                     {copy.nextPrayerName}
                   </span>
-                  <span className="font-latin text-xl font-bold text-wird-goldSoft">17:04</span>
+                  <span className="text-lg font-bold text-wird-goldSoft">
+                    {lang === 'ar' ? '5:04 م' : '5:04 PM'}
+                  </span>
                 </div>
                 <div className="mt-3 grid grid-cols-5 gap-1 border-t border-wird-gold/20 pt-2.5 text-center text-[10px]">
                   {[
-                    ['الفجر', '05:14'],
-                    ['الظهر', '11:55'],
-                    ['العصر', '14:43'],
-                    ['المغرب', '17:04'],
-                    ['العشاء', '18:31'],
+                    ['الفجر', lang === 'ar' ? '5:14 ص' : '5:14 AM'],
+                    ['الظهر', lang === 'ar' ? '11:55 ص' : '11:55 AM'],
+                    ['العصر', lang === 'ar' ? '2:43 م' : '2:43 PM'],
+                    ['المغرب', lang === 'ar' ? '5:04 م' : '5:04 PM'],
+                    ['العشاء', lang === 'ar' ? '6:31 م' : '6:31 PM'],
                   ].map(([name, time], idx) => (
                     <div
                       key={name}

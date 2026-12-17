@@ -1,5 +1,10 @@
 # Changelog — WIRD | وِرد
 
+## [1.0.4] — Unified 12-Hour Clock Format (2026-12-17)
+
+- Standardized `formatPrayerClock` and added `formatHHMM12Hour` in `apps/mobile/src/services/prayerEngine.ts` to render deterministic 12-hour times (`ص`/`م` in Arabic, `AM`/`PM` in English) across all Android devices.
+- Updated Home `PrayerSummaryCard`, Monthly Prayer Timetable (`/prayer/times`), Notification reminder presets (`/settings/notifications`), and the web Phone Showcase to 12-hour display while preserving internal `HH:mm` SQLite scheduling keys.
+
 ## [1.0.3] — Native Android Notifications & 3D Qibla Compass (2026-12-17)
 
 ### Notifications & Native Android Behavior

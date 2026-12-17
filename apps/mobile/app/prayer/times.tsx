@@ -130,9 +130,10 @@ export default function PrayerTimesScreen(): React.JSX.Element {
               weight={isToday ? 'bold' : 'regular'}
               tone={isToday ? 'accent' : 'secondary'}
               align="center"
+              numberOfLines={1}
               style={styles.monthCell}
             >
-              {`${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`}
+              {formatPrayerClock(dt, language)}
             </AppText>
           ),
         )}

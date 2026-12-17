@@ -7,6 +7,8 @@ import {
   calculateDayPrayers,
   calculateMonthlyTimetable,
   calculateQiblaInfo,
+  formatHHMM12Hour,
+  formatPrayerClock,
   getNextPrayer,
 } from '../src/services/prayerEngine';
 import {
@@ -188,5 +190,16 @@ describe('WIRD Mobile — Phase 06 Prayer Engine, Qibla, Khatmah & SQLite v6', (
     // Wrap-safe smoothing across 358° -> 2° (must cross 0°, not swing backward through 180°)
     const wrapped = smoothHeading(358, 2, 0.5);
     expect(Math.round(wrapped) % 360).toBe(0);
+  });
+
+  it('formats prayer and reminder clocks deterministically in 12-hour AM/PM (ص/م) format', () => {
+    expect(formatPrayerClock(new Date(2026, 0, 1, 0, 5), 'ar')).toBe('12:05 ص');
+    expect(formatPrayerClock(new Date(2026, 0, 1, 5, 14), 'ar')).toBe('5:14 ص');
+    expect(formatPrayerClock(new Date(2026, 0, 1, 12, 5), 'ar')).toBe('12:05 م');
+    expect(formatPrayerClock(new Date(2026, 0, 1, 17, 4), 'ar')).toBe('5:04 م');
+    expect(formatPrayerClock(new Date(2026, 0, 1, 17, 4), 'en')).toBe('5:04 PM');
+    expect(formatHHMM12Hour('16:30', 'ar')).toBe('4:30 م');
+    expect(formatHHMM12Hour('06:30', 'en')).toBe('6:30 AM');
+    expect(formatHHMM12Hour('22:00', 'ar')).toBe('10:00 م');
   });
 });

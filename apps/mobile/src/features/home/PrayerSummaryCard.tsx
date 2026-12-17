@@ -178,7 +178,7 @@ export function PrayerSummaryCard(): React.JSX.Element {
                   align="center"
                   numberOfLines={1}
                 >
-                  {`${String(p.time.getHours()).padStart(2, '0')}:${String(p.time.getMinutes()).padStart(2, '0')}`}
+                  {formatPrayerClock(p.time, language)}
                 </AppText>
               </View>
             );

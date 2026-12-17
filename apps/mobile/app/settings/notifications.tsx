@@ -16,6 +16,7 @@ import {
   sendTestNotification,
   syncScheduledNotifications,
 } from '../../src/services/notificationScheduler';
+import { formatHHMM12Hour } from '../../src/services/prayerEngine';
 import {
   getNotificationPermissionStatus,
   requestNotificationPermission,
@@ -193,7 +194,10 @@ export default function SettingsNotificationsScreen(): React.JSX.Element {
                     </AppText>
                     {presets.length > 0 && enabled ? (
                       <AppText variant="caption" tone="accent">
-                        {`${t.prayer.reminderTimeLabel}: ${currentTime}`}
+                        {`${t.prayer.reminderTimeLabel}: ${formatHHMM12Hour(
+                          currentTime,
+                          language,
+                        )}`}
                       </AppText>
                     ) : null}
                   </View>
@@ -237,7 +241,7 @@ export default function SettingsNotificationsScreen(): React.JSX.Element {
                             weight={active ? 'bold' : 'regular'}
                             tone={active ? 'accent' : 'secondary'}
                           >
-                            {timeStr}
+                            {formatHHMM12Hour(timeStr, language)}
                           </AppText>
                         </Pressable>
                       );

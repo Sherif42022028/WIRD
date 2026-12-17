@@ -263,20 +263,29 @@ export function getNextPrayer(
   };
 }
 
+/**
+ * Formats a Date into deterministic 12-hour clock format across all Android OEMs:
+ *   Arabic:  "5:14 ص" / "12:05 م" / "6:31 م"
+ *   English: "5:14 AM" / "12:05 PM" / "6:31 PM"
+ */
 export function formatPrayerClock(date: Date, language: AppLanguage): string {
-  try {
-    return new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    }).format(date);
-  } catch {
-    const h = date.getHours();
-    const m = String(date.getMinutes()).padStart(2, '0');
-    const suffix = h >= 12 ? (language === 'ar' ? 'م' : 'PM') : language === 'ar' ? 'ص' : 'AM';
-    const h12 = h % 12 || 12;
-    return `${h12}:${m} ${suffix}`;
-  }
+  const h = date.getHours();
+  const m = String(date.getMinutes()).padStart(2, '0');
+  const suffix = h >= 12 ? (language === 'ar' ? 'م' : 'PM') : language === 'ar' ? 'ص' : 'AM';
+  const h12 = h % 12 || 12;
+  return `${h12}:${m} ${suffix}`;
+}
+
+/**
+ * Formats a stored "HH:mm" string (e.g. "17:30", "06:30") into natural 12-hour display.
+ */
+export function formatHHMM12Hour(hhmm: string, language: AppLanguage): string {
+  const [hStr, mStr] = hhmm.split(':');
+  const h = Math.max(0, Math.min(23, Number(hStr) || 0));
+  const m = String(Math.max(0, Math.min(59, Number(mStr) || 0))).padStart(2, '0');
+  const suffix = h >= 12 ? (language === 'ar' ? 'م' : 'PM') : language === 'ar' ? 'ص' : 'AM';
+  const h12 = h % 12 || 12;
+  return `${h12}:${m} ${suffix}`;
 }
 
 export function calculateQiblaInfo(latitude: number, longitude: number): QiblaDirectionDTO {
