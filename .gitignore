@@ -12,8 +12,10 @@ node_modules/
 dist/
 build/
 coverage/
-releases/
+releases/*
+!releases/WIRD-v1.0.4-arm64.apk
 *.apk
+!releases/WIRD-v1.0.4-arm64.apk
 *.aab
 *.tsbuildinfo
 

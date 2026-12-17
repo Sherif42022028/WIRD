@@ -32,7 +32,7 @@ export const RELEASE_CONFIG = {
   githubReleasesUrl: `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`,
   apkDownloadUrl:
     (import.meta.env.VITE_APK_DOWNLOAD_URL as string | undefined)?.trim() ||
-    `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/v${LATEST_VERSION}/${APK_FILENAME}`,
+    `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/raw/main/releases/${APK_FILENAME}`,
 } as const;
 
 export const RELEASE_HISTORY: readonly ReleaseNoteItem[] = [
